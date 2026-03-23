@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Digital Art Lab — DAL</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Orbitron:wght@700;900&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#050e1a;
+  --navy2:#0a1a2e;
+  --navy3:#0d2d4a;
+  --gold:#f5c400;
+  --gold2:#ffd84d;
+  --sea:#4ac9e3;
+  --red:#e84c2b;
+  --white:#ffffff;
+  --dim:#a8c4d0;
+  --faint:rgba(74,201,227,0.08);
+  --glow-gold:0 0 20px rgba(245,196,0,0.4);
+  --glow-sea:0 0 20px rgba(74,201,227,0.35);
+  --glow-red:0 0 20px rgba(232,76,43,0.4);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:'Space Grotesk',sans-serif;
+  background:var(--navy);
+  color:var(--white);
+  overflow-x:hidden;
+}
+a{text-decoration:none;color:inherit}
+
+/* ── CANVAS BG ── */
+#bg-canvas{position:fixed;inset:0;z-index:0;opacity:0.35;pointer-events:none}
+
+/* ── DCU BAR ── */
+.dcu-bar{
+  position:relative;z-index:10;
+  background:rgba(5,14,26,0.95);
+  border-bottom:1px solid rgba(245,196,0,0.2);
+  padding:.55rem 3.5rem;
+  display:flex;align-items:center;justify-content:space-between;
+  backdrop-filter:blur(10px);
+}
+.dcu-left{display:flex;align-items:center;gap:1rem}
+.dcu-name{
+  font-family:'DM Mono',monospace;font-size:.72rem;font-weight:500;
+  letter-spacing:.12em;text-transform:uppercase;color:var(--gold);
+}
+.dcu-sep{width:1px;height:.9rem;background:rgba(245,196,0,0.25)}
+.dcu-sub{font-size:.68rem;color:var(--dim);letter-spacing:.05em}
+.dcu-link{
+  font-family:'DM Mono',monospace;font-size:.68rem;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--sea);
+  transition:color .2s;
+}
+.dcu-link:hover{color:var(--gold)}
+
+/* ── NAV ── */
+nav{
+  position:sticky;top:0;z-index:100;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:1.1rem 3.5rem;
+  background:rgba(5,14,26,0.92);
+  border-bottom:1px solid rgba(74,201,227,0.15);
+  backdrop-filter:blur(16px);
+}
+.nav-logo{
+  font-family:'Orbitron',sans-serif;
+  font-size:1.1rem;font-weight:900;
+  letter-spacing:.12em;
+  color:var(--gold);
+  text-shadow:var(--glow-gold);
+}
+.nav-logo span{color:var(--sea)}
+.nav-links{display:flex;gap:2.5rem;list-style:none}
+.nav-links a{
+  font-family:'DM Mono',monospace;font-size:.72rem;
+  font-weight:500;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--dim);transition:color .2s,text-shadow .2s;
+}
+.nav-links a:hover{color:var(--sea);text-shadow:var(--glow-sea)}
+.nav-status{
+  display:flex;align-items:center;gap:.5rem;
+  font-family:'DM Mono',monospace;font-size:.65rem;
+  letter-spacing:.1em;text-transform:uppercase;color:var(--dim);
+}
+.status-dot{
+  width:7px;height:7px;border-radius:50%;
+  background:var(--sea);
+  box-shadow:var(--glow-sea);
+  animation:blink 2s ease-in-out infinite;
+}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+
+/* ── HERO ── */
+.hero{
+  position:relative;z-index:1;
+  min-height:100vh;
+  display:grid;grid-template-columns:1fr 1fr;
+  align-items:center;
+  padding:6rem 3.5rem 4rem;
+  gap:3rem;
+  overflow:hidden;
+}
+.hero-scanline{
+  position:absolute;inset:0;
+  background:repeating-linear-gradient(
+    0deg,
+    transparent,transparent 2px,
+    rgba(74,201,227,0.015) 2px,rgba(74,201,227,0.015) 4px
+  );
+  pointer-events:none;
+}
+.hero-text{position:relative;z-index:2}
+.hero-tag{
+  font-family:'DM Mono',monospace;font-size:.7rem;
+  letter-spacing:.18em;text-transform:uppercase;
+  color:var(--sea);margin-bottom:1.2rem;
+  display:flex;align-items:center;gap:.8rem;
+}
+.hero-tag::before{
+  content:'//';color:var(--gold);font-weight:700;
+}
+.hero h1{
+  font-family:'Orbitron',sans-serif;
+  font-size:clamp(2.8rem,5.5vw,5.5rem);
+  font-weight:900;line-height:.95;
+  letter-spacing:-.01em;
+  margin-bottom:1.5rem;
+}
+.hero h1 .line1{
+  color:var(--gold);
+  text-shadow:var(--glow-gold);
+  display:block;
+  animation:fadeSlide .8s ease forwards;
+}
+.hero h1 .line2{
+  color:var(--sea);
+  text-shadow:var(--glow-sea);
+  display:block;
+  animation:fadeSlide .8s .15s ease both;
+  opacity:0;
+}
+.hero h1 .line3{
+  color:var(--red);
+  text-shadow:var(--glow-red);
+  display:block;
+  animation:fadeSlide .8s .3s ease both;
+  opacity:0;
+}
+@keyframes fadeSlide{
+  from{opacity:0;transform:translateY(20px)}
+  to{opacity:1;transform:translateY(0)}
+}
+.hero-desc{
+  font-size:1rem;line-height:1.75;
+  color:var(--dim);max-width:480px;
+  margin-bottom:2.5rem;
+  animation:fadeSlide .8s .45s ease both;opacity:0;
+}
+.hero-cta{
+  display:flex;gap:1rem;flex-wrap:wrap;
+  animation:fadeSlide .8s .6s ease both;opacity:0;
+}
+
+/* ── BUTTONS ── */
+.btn{
+  display:inline-flex;align-items:center;gap:.5rem;
+  padding:.85rem 2rem;
+  font-family:'DM Mono',monospace;font-size:.78rem;
+  font-weight:500;letter-spacing:.1em;text-transform:uppercase;
+  border:1.5px solid transparent;
+  cursor:pointer;transition:all .25s;position:relative;
+  overflow:hidden;
+}
+.btn::before{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.06),transparent);
+  transform:translateX(-100%);transition:transform .4s;
+}
+.btn:hover::before{transform:translateX(100%)}
+.btn-gold{background:var(--gold);color:var(--navy);border-color:var(--gold)}
+.btn-gold:hover{background:transparent;color:var(--gold);box-shadow:var(--glow-gold)}
+.btn-sea{background:transparent;color:var(--sea);border-color:var(--sea)}
+.btn-sea:hover{background:var(--sea);color:var(--navy);box-shadow:var(--glow-sea)}
+.btn-red{background:var(--red);color:var(--white);border-color:var(--red)}
+.btn-red:hover{background:transparent;color:var(--red);box-shadow:var(--glow-red)}
+
+/* ── HERO VISUAL ── */
+.hero-visual{position:relative;z-index:2;display:flex;justify-content:center;align-items:center}
+.lab-display{
+  width:380px;height:420px;
+  position:relative;
+}
+.lab-ring{
+  position:absolute;
+  border-radius:50%;border:1px solid;
+  top:50%;left:50%;transform:translate(-50%,-50%);
+}
+.ring1{width:320px;height:320px;border-color:rgba(74,201,227,.15);animation:spin 20s linear infinite}
+.ring2{width:240px;height:240px;border-color:rgba(245,196,0,.12);animation:spin 14s linear infinite reverse}
+.ring3{width:160px;height:160px;border-color:rgba(232,76,43,.1);animation:spin 8s linear infinite}
+@keyframes spin{to{transform:translate(-50%,-50%) rotate(360deg)}}
+.lab-core{
+  position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  width:120px;height:120px;border-radius:50%;
+  background:radial-gradient(circle,rgba(245,196,0,.25),rgba(74,201,227,.1),transparent);
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Orbitron',sans-serif;font-size:.65rem;font-weight:700;
+  letter-spacing:.12em;text-transform:uppercase;color:var(--gold);
+  text-align:center;line-height:1.4;
+  animation:pulse 3s ease-in-out infinite;
+}
+@keyframes pulse{0%,100%{box-shadow:0 0 20px rgba(245,196,0,.3)}50%{box-shadow:0 0 40px rgba(245,196,0,.6)}}
+.lab-node{
+  position:absolute;
+  width:60px;height:60px;border-radius:4px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:.2rem;font-family:'DM Mono',monospace;font-size:.55rem;
+  font-weight:500;letter-spacing:.08em;text-transform:uppercase;
+}
+.ln1{background:rgba(232,76,43,.15);border:1px solid rgba(232,76,43,.4);color:var(--red);top:20px;left:50%;transform:translateX(-50%);animation:floatN 3s ease-in-out infinite}
+.ln2{background:rgba(74,201,227,.1);border:1px solid rgba(74,201,227,.3);color:var(--sea);top:50%;right:10px;transform:translateY(-50%);animation:floatN 4s ease-in-out infinite .5s}
+.ln3{background:rgba(245,196,0,.1);border:1px solid rgba(245,196,0,.3);color:var(--gold);bottom:20px;left:50%;transform:translateX(-50%);animation:floatN 3.5s ease-in-out infinite 1s}
+.ln4{background:rgba(74,201,227,.08);border:1px solid rgba(74,201,227,.25);color:var(--sea);top:50%;left:10px;transform:translateY(-50%);animation:floatN 4.5s ease-in-out infinite .8s}
+.ln-icon{font-size:1.4rem}
+@keyframes floatN{0%,100%{filter:brightness(1)}50%{filter:brightness(1.4)}}
+
+/* ── TICKER ── */
+.ticker{
+  position:relative;z-index:1;
+  background:rgba(245,196,0,.06);
+  border-top:1px solid rgba(245,196,0,.15);
+  border-bottom:1px solid rgba(245,196,0,.15);
+  padding:.65rem 0;overflow:hidden;
+}
+.ticker-inner{
+  display:flex;gap:3rem;
+  animation:ticker 25s linear infinite;
+  white-space:nowrap;
+}
+.ticker-item{
+  font-family:'DM Mono',monospace;font-size:.72rem;
+  letter-spacing:.12em;text-transform:uppercase;
+  color:var(--gold);display:flex;align-items:center;gap:.8rem;flex-shrink:0;
+}
+.ticker-item::before{content:'◆';font-size:.5rem;color:var(--sea)}
+@keyframes ticker{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+/* ── SHARED SECTION STYLES ── */
+.sec{padding:5rem 3.5rem;position:relative;z-index:1}
+.sec-tag{
+  font-family:'DM Mono',monospace;font-size:.68rem;
+  letter-spacing:.18em;text-transform:uppercase;
+  color:var(--sea);margin-bottom:.8rem;
+  display:flex;align-items:center;gap:.7rem;
+}
+.sec-tag::before{content:'//';color:var(--gold);font-weight:700}
+.sec-h{
+  font-family:'Orbitron',sans-serif;
+  font-size:clamp(1.8rem,3vw,2.8rem);
+  font-weight:900;line-height:1;
+  letter-spacing:-.01em;
+  margin-bottom:1.2rem;
+}
+.sec-h .hi{color:var(--gold);text-shadow:var(--glow-gold)}
+.sec-body{font-size:.95rem;line-height:1.75;color:var(--dim);max-width:580px}
+
+/* ── ABOUT ── */
+.about{background:var(--navy2)}
+.about-grid{display:grid;grid-template-columns:1fr 1fr;gap:4rem;margin-top:3rem;align-items:start}
+.about-text p{font-size:.95rem;line-height:1.8;color:var(--dim);margin-bottom:1rem}
+.about-text strong{color:var(--gold)}
+.tags{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1.5rem}
+.tag{
+  padding:.3rem .9rem;
+  font-family:'DM Mono',monospace;font-size:.65rem;
+  font-weight:500;letter-spacing:.08em;text-transform:uppercase;
+  border:1px solid rgba(74,201,227,.3);color:var(--sea);
+  transition:all .2s;cursor:default;
+}
+.tag:hover{background:rgba(74,201,227,.1);border-color:var(--sea);box-shadow:var(--glow-sea)}
+.approach-cards{display:flex;flex-direction:column;gap:1px}
+.acard{
+  padding:1.4rem 1.8rem;
+  background:rgba(74,201,227,.03);
+  border-left:3px solid transparent;
+  border-bottom:1px solid rgba(74,201,227,.06);
+  transition:all .25s;
+}
+.acard:hover{background:rgba(74,201,227,.07);border-left-color:var(--sea)}
+.acard:hover .ac-title{color:var(--sea);text-shadow:var(--glow-sea)}
+.ac-head{display:flex;align-items:center;gap:.8rem;margin-bottom:.4rem}
+.ac-icon{font-size:1.2rem}
+.ac-title{
+  font-family:'DM Mono',monospace;font-size:.82rem;
+  font-weight:500;letter-spacing:.05em;
+  color:var(--gold);transition:all .25s;
+}
+.ac-body{font-size:.85rem;line-height:1.65;color:var(--dim)}
+
+/* ── PILLARS ── */
+.pillars{background:var(--navy)}
+.pillars-grid{
+  display:grid;grid-template-columns:repeat(3,1fr);
+  gap:1px;background:rgba(74,201,227,.08);
+  border:1px solid rgba(74,201,227,.1);
+  margin-top:3rem;
+}
+.pillar{
+  background:var(--navy);padding:2.5rem 2rem;
+  position:relative;overflow:hidden;
+  transition:background .3s;
+}
+.pillar:hover{background:var(--navy2)}
+.pillar::after{
+  content:'';position:absolute;bottom:0;left:0;right:0;
+  height:2px;background:var(--gold);
+  transform:scaleX(0);transform-origin:left;
+  transition:transform .35s;
+}
+.pillar:hover::after{transform:scaleX(1)}
+.p-num{
+  font-family:'Orbitron',sans-serif;font-size:3.5rem;
+  font-weight:900;line-height:1;
+  color:rgba(245,196,0,.07);
+  position:absolute;top:1rem;right:1.2rem;
+  user-select:none;transition:color .3s;
+}
+.pillar:hover .p-num{color:rgba(245,196,0,.15)}
+.p-icon{font-size:2rem;margin-bottom:1.2rem}
+.p-title{
+  font-family:'DM Mono',monospace;font-size:.9rem;
+  font-weight:500;letter-spacing:.05em;
+  color:var(--sea);margin-bottom:.8rem;
+}
+.p-body{font-size:.87rem;line-height:1.7;color:var(--dim)}
+
+/* ── HOW ── */
+.how{background:var(--navy2)}
+.steps{
+  display:grid;grid-template-columns:repeat(4,1fr);
+  gap:1px;background:rgba(245,196,0,.07);
+  border:1px solid rgba(245,196,0,.1);
+  margin-top:3rem;
+}
+.step{
+  background:var(--navy2);padding:2.5rem 2rem;
+  transition:background .3s;position:relative;
+}
+.step:hover{background:rgba(245,196,0,.04)}
+.step-num{
+  font-family:'Orbitron',sans-serif;font-size:2rem;
+  font-weight:900;color:var(--gold);
+  text-shadow:var(--glow-gold);
+  margin-bottom:1rem;line-height:1;
+}
+.step-title{
+  font-family:'DM Mono',monospace;font-size:.82rem;
+  font-weight:500;letter-spacing:.05em;
+  color:var(--sea);margin-bottom:.6rem;
+}
+.step-body{font-size:.83rem;line-height:1.7;color:var(--dim)}
+
+/* ── RESOURCES ── */
+.resources{background:var(--navy)}
+.res-intro{display:grid;grid-template-columns:1fr 1fr;gap:3rem;align-items:end;margin-bottom:3rem}
+.res-grid{
+  display:grid;grid-template-columns:repeat(2,1fr);
+  border:1px solid rgba(74,201,227,.1);
+}
+.ri{
+  padding:2rem 2rem;
+  display:flex;gap:1.2rem;align-items:flex-start;
+  border-right:1px solid rgba(74,201,227,.08);
+  border-bottom:1px solid rgba(74,201,227,.08);
+  transition:background .25s;cursor:default;
+  background:var(--navy);
+}
+.ri:nth-child(2n){border-right:none}
+.ri:nth-last-child(-n+2){border-bottom:none}
+.ri:hover{background:rgba(74,201,227,.05)}
+.ri:hover .ri-title{color:var(--sea);text-shadow:var(--glow-sea)}
+.ri-icon{
+  width:2.4rem;height:2.4rem;border-radius:4px;
+  background:rgba(245,196,0,.08);border:1px solid rgba(245,196,0,.2);
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.1rem;flex-shrink:0;transition:all .25s;
+}
+.ri:hover .ri-icon{background:rgba(74,201,227,.1);border-color:rgba(74,201,227,.3)}
+.ri-title{
+  font-family:'DM Mono',monospace;font-size:.82rem;
+  font-weight:500;letter-spacing:.04em;
+  color:var(--gold);margin-bottom:.35rem;transition:all .25s;
+}
+.ri-body{font-size:.82rem;line-height:1.6;color:var(--dim)}
+
+/* ── STATS ── */
+.stats{
+  background:var(--navy3);
+  border-top:1px solid rgba(245,196,0,.15);
+  border-bottom:1px solid rgba(245,196,0,.15);
+  padding:3.5rem;
+  display:grid;grid-template-columns:repeat(4,1fr);
+  gap:2rem;text-align:center;
+}
+.stat-n{
+  font-family:'Orbitron',sans-serif;font-size:2.5rem;
+  font-weight:900;color:var(--gold);
+  text-shadow:var(--glow-gold);line-height:1;
+}
+.stat-l{
+  font-family:'DM Mono',monospace;font-size:.72rem;
+  letter-spacing:.06em;color:var(--dim);
+  margin-top:.5rem;line-height:1.4;
+}
+
+/* ── GALLERY ── */
+.gallery{background:var(--navy2)}
+.g-grid{
+  display:grid;
+  grid-template-columns:2fr 1fr 1fr;
+  grid-template-rows:200px 200px;
+  gap:3px;margin-top:2.5rem;
+}
+.gcell{
+  background:rgba(74,201,227,.03);
+  border:1px solid rgba(74,201,227,.08);
+  display:flex;align-items:center;justify-content:center;
+  flex-direction:column;gap:.6rem;
+  position:relative;overflow:hidden;
+  transition:background .3s,border-color .3s;
+}
+.gcell:hover{background:rgba(74,201,227,.07);border-color:rgba(74,201,227,.2)}
+.gc1{grid-row:1/3}
+.g-ph{font-size:2.5rem;opacity:.25}
+.g-lb{
+  font-family:'DM Mono',monospace;font-size:.62rem;
+  letter-spacing:.14em;text-transform:uppercase;
+  color:var(--dim);
+}
+.g-badge{
+  position:absolute;top:.7rem;left:.7rem;
+  padding:.18rem .6rem;
+  font-family:'DM Mono',monospace;font-size:.6rem;
+  font-weight:500;letter-spacing:.1em;text-transform:uppercase;
+  background:var(--red);color:var(--white);
+  box-shadow:var(--glow-red);
+}
+
+/* ── RESEARCH ── */
+.research{background:var(--navy)}
+.research-grid{display:grid;grid-template-columns:1fr 1fr;gap:5rem;align-items:center;margin-top:2.5rem}
+.rb{font-size:.92rem;line-height:1.8;color:var(--dim);margin-bottom:1rem}
+.rb strong{color:var(--gold)}
+.dbr-wrap{position:relative;width:100%;max-width:340px;aspect-ratio:1;margin:0 auto}
+.dbr-bg{
+  position:absolute;inset:0;border-radius:50%;
+  border:1px solid rgba(74,201,227,.2);
+  animation:spin 25s linear infinite;
+}
+.dbr-bg2{
+  position:absolute;inset:15%;border-radius:50%;
+  border:1px solid rgba(245,196,0,.15);
+  animation:spin 18s linear infinite reverse;
+}
+.dbr-center{
+  position:absolute;inset:28%;
+  border-radius:50%;
+  background:radial-gradient(circle,rgba(245,196,0,.12),rgba(74,201,227,.06),transparent);
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Orbitron',sans-serif;font-weight:700;
+  font-size:.6rem;text-align:center;line-height:1.35;
+  letter-spacing:.06em;text-transform:uppercase;
+  color:var(--gold);
+}
+.dbr-node{
+  position:absolute;width:72px;height:72px;border-radius:4px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  font-family:'DM Mono',monospace;font-size:.58rem;
+  font-weight:500;text-align:center;text-transform:uppercase;
+  letter-spacing:.05em;gap:.2rem;
+}
+.dn1{background:rgba(232,76,43,.15);border:1px solid rgba(232,76,43,.4);color:var(--red);top:-18px;left:50%;transform:translateX(-50%)}
+.dn2{background:rgba(74,201,227,.1);border:1px solid rgba(74,201,227,.35);color:var(--sea);top:50%;right:-18px;transform:translateY(-50%)}
+.dn3{background:rgba(245,196,0,.1);border:1px solid rgba(245,196,0,.3);color:var(--gold);bottom:-18px;left:50%;transform:translateX(-50%)}
+.dn4{background:rgba(74,201,227,.07);border:1px solid rgba(74,201,227,.2);color:var(--sea);top:50%;left:-18px;transform:translateY(-50%)}
+.dn-icon{font-size:1rem}
+
+/* ── DCU BLOCK ── */
+.dcu-block{
+  background:var(--navy3);
+  border-top:1px solid rgba(245,196,0,.15);
+  border-bottom:1px solid rgba(245,196,0,.15);
+  padding:4rem 3.5rem;
+  display:grid;grid-template-columns:1fr 1fr;gap:4rem;align-items:center;
+}
+.dcu-block h2{
+  font-family:'Orbitron',sans-serif;
+  font-size:clamp(1.4rem,2.2vw,1.9rem);
+  font-weight:900;color:var(--gold);
+  text-shadow:var(--glow-gold);
+  margin-bottom:1rem;line-height:1.1;
+}
+.dcu-block h2 span{color:var(--sea)}
+.dcu-block p{font-size:.9rem;line-height:1.75;color:var(--dim);margin-bottom:1rem}
+.dcu-block a{
+  font-family:'DM Mono',monospace;font-size:.75rem;
+  font-weight:500;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--sea);transition:all .2s;
+}
+.dcu-block a:hover{color:var(--gold);text-shadow:var(--glow-gold)}
+.dcu-facts{
+  display:grid;grid-template-columns:1fr 1fr;
+  gap:1px;background:rgba(74,201,227,.08);
+  border:1px solid rgba(74,201,227,.1);
+}
+.dcu-fact{
+  background:var(--navy3);padding:1.8rem 1.5rem;
+  transition:background .25s;
+}
+.dcu-fact:hover{background:rgba(74,201,227,.05)}
+.dcu-fact-n{
+  font-family:'Orbitron',sans-serif;font-size:1.8rem;
+  font-weight:900;color:var(--gold);
+  text-shadow:var(--glow-gold);
+  line-height:1;margin-bottom:.4rem;
+}
+.dcu-fact-l{font-family:'DM Mono',monospace;font-size:.7rem;color:var(--dim);line-height:1.4;letter-spacing:.04em}
+
+/* ── FOOTER ── */
+footer{
+  background:rgba(5,14,26,.98);
+  border-top:1px solid rgba(74,201,227,.12);
+  padding:4rem 3.5rem;
+  display:grid;grid-template-columns:2fr 1fr 1fr;
+  gap:4rem;position:relative;z-index:1;
+}
+.f-logo{
+  font-family:'Orbitron',sans-serif;font-size:1.1rem;
+  font-weight:900;letter-spacing:.1em;
+  color:var(--gold);text-shadow:var(--glow-gold);
+  margin-bottom:.9rem;
+}
+.f-logo span{color:var(--sea)}
+.f-desc{font-size:.85rem;line-height:1.7;color:var(--dim);max-width:320px}
+.f-col-title{
+  font-family:'DM Mono',monospace;font-size:.7rem;
+  font-weight:500;letter-spacing:.15em;text-transform:uppercase;
+  color:var(--gold);margin-bottom:1.2rem;
+}
+.f-links{list-style:none}
+.f-links li{margin-bottom:.6rem}
+.f-links a{font-size:.85rem;color:var(--dim);transition:color .2s}
+.f-links a:hover{color:var(--sea)}
+.f-bottom{
+  background:rgba(5,14,26,.98);
+  padding:1.2rem 3.5rem;
+  border-top:1px solid rgba(74,201,227,.08);
+  display:flex;align-items:center;justify-content:space-between;
+  flex-wrap:wrap;gap:.5rem;position:relative;z-index:1;
+}
+.f-bottom p{
+  font-family:'DM Mono',monospace;font-size:.68rem;
+  letter-spacing:.06em;color:rgba(168,196,208,.4);
+}
+.f-bottom strong{color:var(--gold)}
+.f-bottom a{color:var(--sea);transition:color .2s}
+.f-bottom a:hover{color:var(--gold)}
+
+/* ── MOBILE ── */
+@media(max-width:900px){
+  .dcu-bar,.f-bottom{padding:.5rem 1.5rem}
+  nav,.sec,footer,.dcu-block,.stats{padding-left:1.5rem;padding-right:1.5rem}
+  .hero{grid-template-columns:1fr;padding:5rem 1.5rem 3rem}
+  .hero-visual{display:none}
+  .about-grid,.research-grid,.res-intro,.dcu-block{grid-template-columns:1fr;gap:2rem}
+  .pillars-grid{grid-template-columns:1fr}
+  .steps{grid-template-columns:1fr 1fr}
+  .res-grid,.dcu-facts{grid-template-columns:1fr}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .g-grid{grid-template-columns:1fr 1fr;grid-template-rows:auto}
+  .gc1{grid-row:auto}
+  footer{grid-template-columns:1fr;gap:2rem}
+  .nav-status{display:none}
+}
+</style>
+</head>
+<body>
+
+<!-- ANIMATED BACKGROUND CANVAS -->
+<canvas id="bg-canvas"></canvas>
+
+<!-- DCU BAR -->
+<div class="dcu-bar">
+  <div class="dcu-left">
+    <span class="dcu-name">Dublin City <span style="color:var(--sea)">University</span></span>
+    <div class="dcu-sep"></div>
+    <span class="dcu-sub">Funded PhD Research · Institute of Education</span>
+  </div>
+  <a href="https://www.dcu.ie" target="_blank" class="dcu-link">dcu.ie →</a>
+</div>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="nav-logo">DAL<span>_</span></a>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#approach">Approach</a></li>
+    <li><a href="#resources">Resources</a></li>
+    <li><a href="#research">Research</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <div class="nav-status"><div class="status-dot"></div>Live Platform</div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-scanline"></div>
+  <div class="hero-text">
+    <p class="hero-tag">Irish Primary Visual Arts · PhD Research Platform</p>
+    <h1>
+      <span class="line1">Digital</span>
+      <span class="line2">Art</span>
+      <span class="line3">Lab_</span>
+    </h1>
+    <p class="hero-desc">A creative tech platform for Irish primary teachers — experiment, take chances, and discover what digital art can look like in your classroom. Where art meets technology.</p>
+    <div class="hero-cta">
+      <a href="#resources" class="btn btn-gold">Explore Resources →</a>
+      <a href="#about" class="btn btn-sea">About the DAL</a>
+    </div>
+  </div>
+  <div class="hero-visual">
+    <div class="lab-display">
+      <div class="lab-ring ring1"></div>
+      <div class="lab-ring ring2"></div>
+      <div class="lab-ring ring3"></div>
+      <div class="lab-core">Digital<br>Art<br>Lab</div>
+      <div class="lab-node ln1"><span class="ln-icon">🎨</span>Create</div>
+      <div class="lab-node ln2"><span class="ln-icon">💻</span>Digital</div>
+      <div class="lab-node ln3"><span class="ln-icon">✨</span>Experiment</div>
+      <div class="lab-node ln4"><span class="ln-icon">🔬</span>Research</div>
+    </div>
+  </div>
+</section>
+
+<!-- TICKER -->
+<div class="ticker">
+  <div class="ticker-inner">
+    <span class="ticker-item">Digital Art Making</span>
+    <span class="ticker-item">Irish Primary Curriculum</span>
+    <span class="ticker-item">Teacher Empowerment</span>
+    <span class="ticker-item">Creative Technology</span>
+    <span class="ticker-item">Hybrid Practice</span>
+    <span class="ticker-item">Design-Based Research</span>
+    <span class="ticker-item">DCU Institute of Education</span>
+    <span class="ticker-item">Visual Arts</span>
+    <span class="ticker-item">Digital Art Making</span>
+    <span class="ticker-item">Irish Primary Curriculum</span>
+    <span class="ticker-item">Teacher Empowerment</span>
+    <span class="ticker-item">Creative Technology</span>
+    <span class="ticker-item">Hybrid Practice</span>
+    <span class="ticker-item">Design-Based Research</span>
+    <span class="ticker-item">DCU Institute of Education</span>
+    <span class="ticker-item">Visual Arts</span>
+  </div>
+</div>
+
+<!-- ABOUT -->
+<section class="sec about" id="about">
+  <p class="sec-tag">What is the DAL?</p>
+  <div class="about-grid">
+    <div class="about-text">
+      <h2 class="sec-h"><span class="hi">A Lab</span> for Creative Bravery</h2>
+      <p>The Digital Art Lab is a <strong>resource and inspiration platform</strong> for Irish primary teachers who want to bring digital art into their Visual Arts teaching — whether you're just starting out or want fresh ideas to push your practice further.</p>
+      <p>Digital technology is always at the centre of the DAL. Sometimes you'll start with a screen; sometimes you'll begin with paint or clay and then bring ideas into a digital tool. What matters is the <strong>spirit of experimentation</strong> — the willingness to try something, see what happens, and try again.</p>
+      <p>Everything here has been developed through real workshops with trainee and qualified teachers — experimenting together, taking chances, and discovering what genuinely works in a primary classroom.</p>
+      <div class="tags">
+        <span class="tag">Be Brave</span>
+        <span class="tag">Experiment</span>
+        <span class="tag">Try &amp; Try Again</span>
+        <span class="tag">No Wrong Answers</span>
+        <span class="tag">Process Over Product</span>
+        <span class="tag">Follow Your Curiosity</span>
+      </div>
+    </div>
+    <div class="approach-cards">
+      <div class="acard"><div class="ac-head"><span class="ac-icon">💻</span><h4 class="ac-title">Digital First</h4></div><p class="ac-body">Apps, drawing tools, animation, photography, video — digital technology is always at the heart of the DAL. Every resource embeds a digital element.</p></div>
+      <div class="acard"><div class="ac-head"><span class="ac-icon">🖌️</span><h4 class="ac-title">Starting Physical, Going Digital</h4></div><p class="ac-body">Sometimes the best starting point is a brush or collage — but the journey always leads into digital territory. Physical materials spark the idea; technology carries it further.</p></div>
+      <div class="acard"><div class="ac-head"><span class="ac-icon">🔀</span><h4 class="ac-title">Hybrid Practice</h4></div><p class="ac-body">Physical and digital processes woven together — responding to each other, creating something richer than either could produce alone.</p></div>
+      <div class="acard"><div class="ac-head"><span class="ac-icon">🎯</span><h4 class="ac-title">Always Curriculum-Linked</h4></div><p class="ac-body">All DAL resources connect to the Irish Primary Curriculum — Visual Arts strands, competencies, and class levels clearly signposted.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- PILLARS -->
+<section class="sec pillars" id="approach">
+  <p class="sec-tag">Our Principles</p>
+  <h2 class="sec-h">What the DAL <span class="hi">Stands For</span></h2>
+  <p class="sec-body">Three beliefs shape everything we make and share on this platform.</p>
+  <div class="pillars-grid">
+    <div class="pillar"><span class="p-num">01</span><div class="p-icon">🧪</div><h3 class="p-title">Experimentation Over Perfection</h3><p class="p-body">The best learning happens when teachers feel free to try things without fear of failure. The process of experimenting is itself the point — not arriving at a polished final product.</p></div>
+    <div class="pillar"><span class="p-num">02</span><div class="p-icon">🎓</div><h3 class="p-title">Teacher Empowerment</h3><p class="p-body">Digital empowerment isn't just about knowing how to use a tool. It's about having the confidence, curiosity, and creative purpose to make your own decisions about technology in your teaching.</p></div>
+    <div class="pillar"><span class="p-num">03</span><div class="p-icon">📚</div><h3 class="p-title">Grounded in the Curriculum</h3><p class="p-body">Everything in the DAL connects to the new Irish Primary Curriculum — particularly its emphasis on creativity, agency, inclusion, and contemporary competencies in Visual Arts.</p></div>
+  </div>
+</section>
+
+<!-- HOW -->
+<section class="sec how">
+  <p class="sec-tag">How the DAL Works</p>
+  <h2 class="sec-h">From <span class="hi">Workshop</span> to Your Classroom</h2>
+  <p class="sec-body">Everything on this platform starts in a real workshop and ends in your hands.</p>
+  <div class="steps">
+    <div class="step"><div class="step-num">01</div><h4 class="step-title">We Experiment Together</h4><p class="step-body">Trainee and qualified teachers come into the DAL — a real creative studio — to try things out with digital and physical art approaches.</p></div>
+    <div class="step"><div class="step-num">02</div><h4 class="step-title">We Document Everything</h4><p class="step-body">Photos, videos, teacher reflections — every step captured. Not just the finished work, but the thinking, stumbles, and unexpected discoveries.</p></div>
+    <div class="step"><div class="step-num">03</div><h4 class="step-title">We Turn It Into Resources</h4><p class="step-body">Workshop experiments shaped into classroom-ready materials — lesson ideas, tool guides, exemplars, and curriculum links — free to use and adapt.</p></div>
+    <div class="step"><div class="step-num">04</div><h4 class="step-title">You Take It Further</h4><p class="step-body">You bring resources into your classroom, adapt them, and share what you discover. Your feedback shapes what the DAL develops next.</p></div>
+  </div>
+</section>
+
+<!-- RESOURCES -->
+<section class="sec resources" id="resources">
+  <div class="res-intro">
+    <div>
+      <p class="sec-tag">What You'll Find Here</p>
+      <h2 class="sec-h">Explore the <span class="hi">Platform</span></h2>
+    </div>
+    <p class="sec-body">Eight sections — designed to support teachers from first curiosity to confident classroom practice.</p>
+  </div>
+  <div class="res-grid">
+    <a href="talking-avatar.html" class="ri"><div class="ri-icon">💡</div><div><h4 class="ri-title">Lesson Ideas →</h4><p class="ri-body">Starting points for digital art lessons — adaptable for any primary class level and any approach.</p></div></a>
+    <div class="ri"><div class="ri-icon">🛠️</div><div><h4 class="ri-title">Tool Tutorials</h4><p class="ri-body">Short, accessible guides to digital tools you can use with primary children — no specialist knowledge required.</p></div></div>
+    <div class="ri"><div class="ri-icon">🖼️</div><div><h4 class="ri-title">Workshop Exemplars</h4><p class="ri-body">Real examples from DAL workshops — showing process, experimentation, and outcomes at every stage.</p></div></div>
+    <div class="ri"><div class="ri-icon">📋</div><div><h4 class="ri-title">Curriculum Connections</h4><p class="ri-body">Every resource mapped to the Irish Primary Curriculum — strands, outcomes, competencies, and class levels.</p></div></div>
+    <div class="ri"><div class="ri-icon">🎓</div><div><h4 class="ri-title">Teacher CPD</h4><p class="ri-body">Professional learning material — building confidence, reflective practice, and implementation support.</p></div></div>
+    <div class="ri"><div class="ri-icon">🎬</div><div><h4 class="ri-title">Process Videos</h4><p class="ri-body">Behind-the-scenes footage from the workshop — watching the creative process unfold in real time.</p></div></div>
+    <div class="ri"><div class="ri-icon">📦</div><div><h4 class="ri-title">Download Packs</h4><p class="ri-body">PDF resources, planning templates, and printable guides ready to take into your classroom.</p></div></div>
+    <div class="ri" id="contact"><div class="ri-icon">🗣️</div><div><h4 class="ri-title">Teacher Voices</h4><p class="ri-body">Honest reflections from teachers — what worked, what surprised them, and what they'd do differently.</p></div></div>
+  </div>
+</section>
+
+<!-- STATS -->
+<div class="stats">
+  <div><div class="stat-n">3</div><div class="stat-l">Approaches —<br>Digital, Physical &amp; Hybrid</div></div>
+  <div><div class="stat-n">DBR</div><div class="stat-l">Design-Based<br>Research Methodology</div></div>
+  <div><div class="stat-n">IPC</div><div class="stat-l">Aligned with the Irish<br>Primary Curriculum</div></div>
+  <div><div class="stat-n">∞</div><div class="stat-l">Ways to Experiment<br>&amp; Be Creative</div></div>
+</div>
+
+<!-- GALLERY -->
+<section class="sec gallery">
+  <p class="sec-tag">From the Workshop</p>
+  <h2 class="sec-h">Experiments <span class="hi">in Progress</span></h2>
+  <p class="sec-body">Workshop photos, process videos, and exemplars will appear here as the project develops.</p>
+  <div class="g-grid">
+    <div class="gcell gc1"><span class="g-badge">Coming Soon</span><span class="g-ph">🎨</span><span class="g-lb">Workshop Photography</span></div>
+    <div class="gcell"><span class="g-ph">🎬</span><span class="g-lb">Process Video</span></div>
+    <div class="gcell"><span class="g-ph">🖼️</span><span class="g-lb">Exemplar Work</span></div>
+    <div class="gcell"><span class="g-ph">📱</span><span class="g-lb">Digital Output</span></div>
+    <div class="gcell"><span class="g-ph">✏️</span><span class="g-lb">Making Process</span></div>
+  </div>
+</section>
+
+<!-- RESEARCH -->
+<section class="sec research" id="research">
+  <p class="sec-tag">The Research Behind the DAL</p>
+  <div class="research-grid">
+    <div>
+      <h2 class="sec-h">Grounded in <span class="hi">Design-Based Research</span></h2>
+      <p class="rb">The DAL is the central practical output of a PhD study at DCU: <em>Fostering Digital Empowerment — An Online Multi-Media Art Resource for Irish Primary School Teachers.</em></p>
+      <p class="rb">The platform is built iteratively — through <strong>real cycles of design, workshop implementation, reflection, and refinement</strong>. It is both a research intervention and a practical tool for teachers.</p>
+      <p class="rb">The research sits within the context of the new Irish Primary Curriculum — particularly its emphasis on creativity, agency, inclusion, and contemporary competencies in Visual Arts education.</p>
+      <a href="mailto:" class="btn btn-gold" style="margin-top:1rem">Get in Touch →</a>
+    </div>
+    <div>
+      <div class="dbr-wrap">
+        <div class="dbr-bg"></div>
+        <div class="dbr-bg2"></div>
+        <div class="dbr-center">Design-Based<br>Research<br>Cycle</div>
+        <div class="dbr-node dn1"><span class="dn-icon">✏️</span>Design</div>
+        <div class="dbr-node dn2"><span class="dn-icon">🚀</span>Implement</div>
+        <div class="dbr-node dn3"><span class="dn-icon">🔍</span>Reflect</div>
+        <div class="dbr-node dn4"><span class="dn-icon">🔄</span>Refine</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- DCU BLOCK -->
+<div class="dcu-block">
+  <div>
+    <h2>PhD Research at <span>Dublin City University</span></h2>
+    <p>The Digital Art Lab is the central output of a funded PhD study at DCU's Institute of Education — one of Ireland's leading centres for educational research and teacher education.</p>
+    <p>The research reflects DCU's commitment to purposeful, innovative, and socially engaged scholarship in teaching and learning.</p>
+    <a href="https://www.dcu.ie" target="_blank">Visit dcu.ie →</a>
+  </div>
+  <div class="dcu-facts">
+    <div class="dcu-fact"><div class="dcu-fact-n">DCU</div><div class="dcu-fact-l">Dublin City University — Purposefully Different, Consistently Excellent</div></div>
+    <div class="dcu-fact"><div class="dcu-fact-n">IoE</div><div class="dcu-fact-l">Institute of Education — Ireland's largest provider of teacher education</div></div>
+    <div class="dcu-fact"><div class="dcu-fact-n">DBR</div><div class="dcu-fact-l">Design-Based Research — theory and practice in dialogue</div></div>
+    <div class="dcu-fact"><div class="dcu-fact-n">IPC</div><div class="dcu-fact-l">Aligned with the new Irish Primary Curriculum — Visual Arts</div></div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div>
+    <div class="f-logo">DAL<span>_</span></div>
+    <p class="f-desc">A creative tech resource platform for Irish primary teachers — built on real workshop experimentation and grounded in the Irish Primary Curriculum.</p>
+  </div>
+  <div>
+    <p class="f-col-title">Platform</p>
+    <ul class="f-links">
+      <li><a href="talking-avatar.html">Lesson Ideas</a></li>
+      <li><a href="#">Tool Tutorials</a></li>
+      <li><a href="#">Workshop Exemplars</a></li>
+      <li><a href="#">Curriculum Connections</a></li>
+      <li><a href="#">Teacher CPD</a></li>
+      <li><a href="#">Download Packs</a></li>
+    </ul>
+  </div>
+  <div>
+    <p class="f-col-title">Project</p>
+    <ul class="f-links">
+      <li><a href="#">About the DAL</a></li>
+      <li><a href="#">Research Background</a></li>
+      <li><a href="#">Teacher Voices</a></li>
+      <li><a href="#">Process Videos</a></li>
+      <li><a href="#">Give Feedback</a></li>
+      <li><a href="#">Contact</a></li>
+    </ul>
+  </div>
+</footer>
+<div class="f-bottom">
+  <p>Digital Art Lab — <strong>PhD Research Platform</strong> · <a href="https://www.dcu.ie" target="_blank">Dublin City University</a></p>
+  <p>Fostering Digital Empowerment in Irish Primary Visual Arts Education</p>
+</div>
+
+<script>
+// Animated particle network background
+const canvas = document.getElementById('bg-canvas');
+const ctx = canvas.getContext('2d');
+let W, H, particles = [];
+const COLS = ['rgba(245,196,0,', 'rgba(74,201,227,', 'rgba(232,76,43,'];
+
+function resize(){
+  W = canvas.width = window.innerWidth;
+  H = canvas.height = window.innerHeight;
+}
+
+function Particle(){
+  this.x = Math.random()*W;
+  this.y = Math.random()*H;
+  this.vx = (Math.random()-.5)*.4;
+  this.vy = (Math.random()-.5)*.4;
+  this.r = Math.random()*2+.5;
+  this.col = COLS[Math.floor(Math.random()*COLS.length)];
+  this.a = Math.random()*.6+.2;
+}
+
+function init(){
+  resize();
+  particles = [];
+  for(let i=0;i<90;i++) particles.push(new Particle());
+}
+
+function draw(){
+  ctx.clearRect(0,0,W,H);
+  particles.forEach(p=>{
+    p.x+=p.vx; p.y+=p.vy;
+    if(p.x<0||p.x>W) p.vx*=-1;
+    if(p.y<0||p.y>H) p.vy*=-1;
+    ctx.beginPath();
+    ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+    ctx.fillStyle=p.col+p.a+')';
+    ctx.fill();
+  });
+  // Draw connecting lines
+  for(let i=0;i<particles.length;i++){
+    for(let j=i+1;j<particles.length;j++){
+      const dx=particles[i].x-particles[j].x;
+      const dy=particles[i].y-particles[j].y;
+      const dist=Math.sqrt(dx*dx+dy*dy);
+      if(dist<120){
+        ctx.beginPath();
+        ctx.moveTo(particles[i].x,particles[i].y);
+        ctx.lineTo(particles[j].x,particles[j].y);
+        const alpha=(1-dist/120)*0.15;
+        ctx.strokeStyle='rgba(74,201,227,'+alpha+')';
+        ctx.lineWidth=.5;
+        ctx.stroke();
+      }
+    }
+  }
+  requestAnimationFrame(draw);
+}
+
+window.addEventListener('resize',init);
+init();
+draw();
+</script>
+</body>
+</html>
